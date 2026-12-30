@@ -5,15 +5,56 @@ const audioVideo = document.getElementById('ourSongVideo');
 const musicToggle = document.getElementById('musicToggle');
 const musicLabel = document.getElementById('musicLabel');
 
+const LIGHT_PAGES = ['2','3','4','6','7'];
+
 /* ===== 1. PAGE BACKGROUND SYNC ===== */
 function syncPageBg(pageEl) {
   if (!pageEl) return;
   const bg = getComputedStyle(pageEl).getPropertyValue('--page-bg').trim();
   if (bg) document.body.style.setProperty('--page-bg', bg);
+  const num = pageEl.dataset.page;
+  document.body.classList.toggle('light-page', LIGHT_PAGES.includes(num));
 }
 syncPageBg(document.querySelector('.page.active'));
 
-/* ===== 2. TEXT LINE-BY-LINE STAGGER REVEAL ===== */
+/* ===== 2. IMAGE AUTO-RESOLVER (GitHub Pages friendly) ===== */
+(function initImageAutoResolve() {
+  const folders = ['images', 'Images', 'image', 'img', 'assets', ''];
+  const exts = ['jpeg', 'jpg', 'JPG', 'JPEG', 'png', 'PNG', 'webp'];
+
+  function buildCandidates(num) {
+    const list = [];
+    for (const folder of folders) {
+      for (const ext of exts) {
+        list.push(folder ? `${folder}/${num}.${ext}` : `${num}.${ext}`);
+      }
+    }
+    return list;
+  }
+
+  document.querySelectorAll('.spring-photo img').forEach(img => {
+    const num = img.dataset.num || img.getAttribute('data-num');
+    if (!num) return;
+
+    const candidates = buildCandidates(num);
+    let idx = 0;
+
+    img.onerror = function () {
+      idx++;
+      if (idx < candidates.length) {
+        img.src = candidates[idx];
+      } else {
+        img.onerror = null;
+        img.closest('.spring-photo')?.classList.add('img-missing');
+      }
+    };
+
+    // Pehla candidate current ho to next se shuru karo agar wo fail ho
+    img.src = candidates[0];
+  });
+})();
+
+/* ===== 3. TEXT REVEAL ===== */
 const STAGGER_SELECTOR = [
   '.eyebrow', '.section-kicker', 'h1', 'h2',
   '.hero-copy', '.section-lead', '.tiny-note', '.gold-line',
@@ -34,7 +75,6 @@ function animatePageText(pageEl) {
     el.style.animationDelay = '';
   });
 
-  // force reflow taake animation restart ho
   void pageEl.offsetWidth;
 
   items.forEach((el, i) => {
@@ -60,7 +100,7 @@ function animateLetterContent() {
   });
 }
 
-/* ===== 3. FALLING HEARTS ===== */
+/* ===== 4. FALLING HEARTS ===== */
 const FALL_EMOJIS = ['🩷','❤️','💗','💖','💘','💝','💞','💕','💓','❣️'];
 const fallingContainer = document.createElement('div');
 fallingContainer.className = 'falling-hearts';
@@ -84,7 +124,7 @@ function spawnFallingHeart() {
 for (let i = 0; i < 14; i++) setTimeout(spawnFallingHeart, i * 220);
 setInterval(spawnFallingHeart, 380);
 
-/* ===== 4. CLICK BLOOM ===== */
+/* ===== 5. CLICK BLOOM ===== */
 const HEART_EMOJIS = ['❤️','💕','💖','💗','💝','🌹','💐','✨','💘','💞','💓','💟','🌸','🌺','🥰','💫','🩷','❣️'];
 function bloomHearts(originX, originY) {
   const cx = originX ?? window.innerWidth / 2;
@@ -108,7 +148,7 @@ function bloomHearts(originX, originY) {
   }
 }
 
-/* ===== 5. PAGE NAVIGATION ===== */
+/* ===== 6. PAGE NAVIGATION ===== */
 function goToPage(pageNum) {
   bloomHearts();
   for (let i = 0; i < 6; i++) setTimeout(spawnFallingHeart, i * 100);
@@ -131,7 +171,7 @@ document.querySelectorAll('[data-next]').forEach(el => {
   el.addEventListener('click', (e) => { e.preventDefault(); goToPage(el.dataset.next); });
 });
 
-/* ===== 6. HEART + TAIL SPRING GALLERY (Page 3) ===== */
+/* ===== 7. HEART + TAIL SPRING GALLERY (equal arc-length spacing) ===== */
 let heartTrailInitialized = false;
 let heartProgress = 0;
 
@@ -144,9 +184,9 @@ function initHeartTrail(reset) {
   if (!stage || !layer) return;
 
   const photos = [...layer.querySelectorAll('.spring-photo')];
-  const N = photos.length;
-  const HEART_COUNT = 11;
-  const TAIL_COUNT = N - HEART_COUNT;
+  const N = photos.length;          // 15
+  const HEART_COUNT = 10;
+  const TAIL_COUNT = N - HEART_COUNT; // 5
 
   if (reset) {
     heartProgress = 0;
@@ -163,69 +203,137 @@ function initHeartTrail(reset) {
 
     const isMobile = W <= 640;
 
-    const cx = W * (isMobile ? 0.50 : 0.40);
-    const cy = H * (isMobile ? 0.40 : 0.47);
-    const rx = isMobile ? W * 0.33 : Math.min(W * 0.185, 185);
-    const ry = isMobile ? H * 0.27 : Math.min(H * 0.34, 160);
+    // Heart geometry
+    const heartW = isMobile ? W * 0.62 : Math.min(W * 0.52, H * 0.72);
+    const heartH = isMobile ? H * 0.52 : Math.min(H * 0.56, W * 0.50);
+    const cx = isMobile ? W * 0.46 : W * 0.38;
+    const topY = isMobile ? H * 0.14 : H * 0.16;
 
-    function heartPoint(u) {
+    function rawHeart(u) {
       const t = Math.PI + u * Math.PI * 2;
       const xRaw = 16 * Math.pow(Math.sin(t), 3);
       const yRaw = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
-      const nx = xRaw / 16;
-      const ny = (yRaw + 11.5) / 28.5;
-      const x = cx + nx * rx;
-      const y = (cy - ry * 0.95) + ny * (ry * 1.9);
-      return { x, y };
+      const nx = xRaw / 16;              // -1..1
+      const ny = (yRaw + 12) / 29;       // 0 (top) .. 1 (bottom tip)
+      return {
+        x: cx + nx * (heartW / 2),
+        y: topY + ny * heartH
+      };
     }
 
-    const p0 = { x: cx + rx * 0.25, y: cy + ry * 0.92 };
-    const p1 = isMobile ? { x: W * 0.68, y: H * 0.82 } : { x: W * 0.64, y: H * 0.86 };
-    const p2 = isMobile ? { x: W * 0.86, y: H * 0.72 } : { x: W * 0.80, y: H * 0.68 };
-    const p3 = isMobile ? { x: W * 0.88, y: H * 0.56 } : { x: W * 0.93, y: H * 0.52 };
+    // Dense heart samples
+    const HEART_SAMPLES = 400;
+    const heartPts = [];
+    for (let i = 0; i <= HEART_SAMPLES; i++) {
+      heartPts.push(rawHeart(i / HEART_SAMPLES));
+    }
+    const heartCum = [0];
+    for (let i = 1; i < heartPts.length; i++) {
+      const dx = heartPts[i].x - heartPts[i-1].x;
+      const dy = heartPts[i].y - heartPts[i-1].y;
+      heartCum.push(heartCum[i-1] + Math.hypot(dx, dy));
+    }
+    const heartLen = heartCum[heartCum.length - 1];
+
+    function pointOnHeart(fraction) {
+      const target = Math.max(0, Math.min(1, fraction)) * heartLen;
+      let lo = 0, hi = heartCum.length - 1;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (heartCum[mid] < target) lo = mid + 1;
+        else hi = mid;
+      }
+      return heartPts[Math.min(lo, heartPts.length - 1)];
+    }
+
+    // Tail cubic bezier starting at heart bottom tip
+    const bottomTip = rawHeart(0); // u=0 -> bottom tip
+    const p0 = bottomTip;
+    const p1 = isMobile
+      ? { x: W * 0.56, y: H * 0.86 }
+      : { x: W * 0.56, y: H * 0.86 };
+    const p2 = isMobile
+      ? { x: W * 0.82, y: H * 0.84 }
+      : { x: W * 0.80, y: H * 0.82 };
+    const p3 = isMobile
+      ? { x: W * 0.86, y: H * 0.50 }
+      : { x: W * 0.90, y: H * 0.48 };
 
     function cubic(t, a, b, c, d) {
       const mt = 1 - t;
       return mt*mt*mt*a + 3*mt*mt*t*b + 3*mt*t*t*c + t*t*t*d;
     }
-    function tailPoint(u) {
+    function rawTail(u) {
       return {
         x: cubic(u, p0.x, p1.x, p2.x, p3.x),
         y: cubic(u, p0.y, p1.y, p2.y, p3.y)
       };
     }
 
+    const TAIL_SAMPLES = 220;
+    const tailPts = [];
+    for (let i = 0; i <= TAIL_SAMPLES; i++) {
+      tailPts.push(rawTail(i / TAIL_SAMPLES));
+    }
+    const tailCum = [0];
+    for (let i = 1; i < tailPts.length; i++) {
+      const dx = tailPts[i].x - tailPts[i-1].x;
+      const dy = tailPts[i].y - tailPts[i-1].y;
+      tailCum.push(tailCum[i-1] + Math.hypot(dx, dy));
+    }
+    const tailLen = tailCum[tailCum.length - 1];
+
+    function pointOnTail(fraction) {
+      const target = Math.max(0, Math.min(1, fraction)) * tailLen;
+      let lo = 0, hi = tailCum.length - 1;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (tailCum[mid] < target) lo = mid + 1;
+        else hi = mid;
+      }
+      return tailPts[Math.min(lo, tailPts.length - 1)];
+    }
+
+    // Assign photos evenly: heart first 10, tail remaining 5
     photos.forEach((photo, i) => {
       let pt, rot;
+
       if (i < HEART_COUNT) {
-        const u = i / HEART_COUNT;
-        pt = heartPoint(u);
+        // Offset by half step so no photo sits exactly on cusp at bottom tip
+        const u = (i + 0.5) / HEART_COUNT;
+        pt = pointOnHeart(u);
         rot = ((i * 37) % 13) - 6;
       } else {
         const k = i - HEART_COUNT;
-        const u = (k + 1) / (TAIL_COUNT + 0.4);
-        pt = tailPoint(u);
+        const u = (k + 0.5) / TAIL_COUNT;
+        pt = pointOnTail(u);
         rot = ((k % 2 === 0 ? 1 : -1) * 6);
       }
+
       photo.style.left = (pt.x / W * 100).toFixed(2) + '%';
       photo.style.top = (pt.y / H * 100).toFixed(2) + '%';
       photo.style.setProperty('--rot', rot + 'deg');
     });
 
+    // Draw dashed guide path
     if (guide) {
       const sx = 1000 / W;
       const sy = 500 / H;
       const parts = [];
-      const heartSteps = 60;
-      for (let s = 0; s <= heartSteps; s++) {
-        const pt = heartPoint(s / heartSteps);
+      const steps = 100;
+
+      // Heart loop
+      for (let s = 0; s <= steps; s++) {
+        const pt = pointOnHeart(s / steps);
         parts.push((s === 0 ? 'M' : 'L') + (pt.x * sx).toFixed(1) + ' ' + (pt.y * sy).toFixed(1));
       }
-      const tailSteps = 24;
+      // Tail
+      const tailSteps = 50;
       for (let s = 1; s <= tailSteps; s++) {
-        const pt = tailPoint(s / tailSteps);
+        const pt = pointOnTail(s / tailSteps);
         parts.push('L' + (pt.x * sx).toFixed(1) + ' ' + (pt.y * sy).toFixed(1));
       }
+
       guide.setAttribute('d', parts.join(' '));
     }
   }
@@ -339,10 +447,39 @@ if (document.querySelector('.page[data-page="3"]')?.classList.contains('active')
   initHeartTrail(true);
 }
 
-/* ===== 7. MUSIC: AUTO + MUTED FALLBACK + TAP UNLOCK ===== */
+/* ===== 8. MUSIC AUTO + PROBE + TAP UNLOCK ===== */
 let activeMedia = audioVideo || audio;
 let mutedAutoplay = false;
 let userUnlocked = false;
+
+const MUSIC_CANDIDATES = [
+  'music/tu%20he%20to%20.mp4',
+  'music/tu%20he%20to.mp4',
+  'music/tu_he_to.mp4',
+  'music/song.mp3',
+  'music/our-song.mp3',
+  'music/music.mp3',
+  'music/song.m4a',
+  'music/song.mp4',
+  'tu%20he%20to%20.mp4',
+  'song.mp3',
+  'music.mp3'
+];
+
+async function resolveMusicSource() {
+  if (location.protocol === 'file:') {
+    return MUSIC_CANDIDATES[0];
+  }
+  for (const url of MUSIC_CANDIDATES) {
+    try {
+      const res = await fetch(url, { method: 'HEAD' });
+      if (res.ok) return url;
+    } catch (e) {
+      // ignore
+    }
+  }
+  return null;
+}
 
 function setMusicLabel(playing, needTap) {
   if (!musicLabel) return;
@@ -356,7 +493,7 @@ function setMusicLabel(playing, needTap) {
 }
 
 async function tryPlayMedia(media, muted = false) {
-  if (!media) return false;
+  if (!media || !media.src) return false;
   try {
     media.muted = muted;
     await media.play();
@@ -370,6 +507,7 @@ async function tryPlayMedia(media, muted = false) {
 }
 
 async function attemptAutoplay() {
+  if (!audio && !audioVideo) return;
   if (await tryPlayMedia(audio, false)) return;
   if (await tryPlayMedia(audioVideo, false)) return;
   if (await tryPlayMedia(audioVideo, true)) return;
@@ -379,6 +517,7 @@ async function attemptAutoplay() {
 
 function unlockMusic() {
   if (userUnlocked) return;
+  if (!audio && !audioVideo) return;
   userUnlocked = true;
 
   const media = audioVideo || audio;
@@ -408,10 +547,16 @@ function removeUnlockListeners() {
   });
 }
 
-window.addEventListener('load', () => {
-  attemptAutoplay();
-  setTimeout(attemptAutoplay, 500);
-});
+(async function initMusic() {
+  const found = await resolveMusicSource();
+  if (found) {
+    if (audio) audio.src = found;
+    if (audioVideo) audioVideo.src = found;
+  }
+
+  await attemptAutoplay();
+  setTimeout(attemptAutoplay, 600);
+})();
 
 ['pointerdown','touchstart','click','keydown','scroll'].forEach(evt => {
   document.addEventListener(evt, unlockMusic, { capture: true, passive: true });
@@ -447,7 +592,7 @@ if (musicToggle) {
 
 setMusicLabel(false, false);
 
-/* ===== 8. ENVELOPE LETTER ===== */
+/* ===== 9. ENVELOPE LETTER ===== */
 (function initEnvelope() {
   const stage = document.getElementById('envelopeStage');
   const btn = document.getElementById('envelopeBtn');
@@ -475,7 +620,7 @@ setMusicLabel(false, false);
   if (hint) hint.addEventListener('click', openEnvelope);
 })();
 
-/* ===== 9. POP A BALLOON ===== */
+/* ===== 10. POP A BALLOON ===== */
 (function initBalloons() {
   const arena = document.getElementById('balloonArena');
   if (!arena) return;
@@ -521,7 +666,7 @@ setMusicLabel(false, false);
   }
 })();
 
-/* ===== 10. LOVE YOU BADGE + SLIDER ===== */
+/* ===== 11. LOVE YOU BADGE + SLIDER ===== */
 (function initLoveSlider() {
   const badge = document.getElementById('loveBadgeBtn');
   const panel = document.getElementById('loveSliderPanel');
@@ -565,7 +710,7 @@ setMusicLabel(false, false);
   if (nextBtn) nextBtn.addEventListener('click', () => goSlide(current + 1));
 })();
 
-/* ===== INITIAL PAGE TEXT ANIMATION ===== */
+/* ===== INITIAL ===== */
 window.addEventListener('load', () => {
   const activePage = document.querySelector('.page.active');
   if (activePage) animatePageText(activePage);
