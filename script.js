@@ -17,40 +17,54 @@ function syncPageBg(pageEl) {
 }
 syncPageBg(document.querySelector('.page.active'));
 
-/* ===== 2. IMAGE AUTO-RESOLVER (GitHub Pages friendly) ===== */
-(function initImageAutoResolve() {
-  const folders = ['images', 'Images', 'image', 'img', 'assets', ''];
-  const exts = ['jpeg', 'jpg', 'JPG', 'JPEG', 'png', 'PNG', 'webp'];
+/* ===== 2. IMAGE AUTO-RESOLVER ===== */
+const IMG_FOLDERS = ['images', 'Images', 'image', 'img', 'assets', ''];
+const IMG_EXTS = ['jpeg', 'jpg', 'JPG', 'JPEG', 'png', 'PNG', 'webp'];
 
-  function buildCandidates(num) {
-    const list = [];
-    for (const folder of folders) {
-      for (const ext of exts) {
-        list.push(folder ? `${folder}/${num}.${ext}` : `${num}.${ext}`);
-      }
+function buildImageCandidates(num, basePath) {
+  if (basePath) {
+    const cleaned = basePath.replace(/^\.?\//, '');
+    const dot = cleaned.lastIndexOf('.');
+    if (dot > -1) {
+      const stem = cleaned.slice(0, dot);
+      const list = [basePath];
+      IMG_EXTS.forEach(ext => list.push(`${stem}.${ext}`));
+      return [...new Set(list)];
     }
-    return list;
+    return IMG_EXTS.map(ext => `${cleaned}.${ext}`);
   }
+  if (!num) return [];
+  const list = [];
+  IMG_FOLDERS.forEach(folder => {
+    IMG_EXTS.forEach(ext => {
+      list.push(folder ? `${folder}/${num}.${ext}` : `${num}.${ext}`);
+    });
+  });
+  return list;
+}
 
+function attachImageFallback(imgEl, candidates, onMissing) {
+  if (!imgEl || !candidates.length) return;
+  let idx = 0;
+  imgEl.onerror = function () {
+    idx++;
+    if (idx < candidates.length) {
+      imgEl.src = candidates[idx];
+    } else {
+      imgEl.onerror = null;
+      if (onMissing) onMissing();
+    }
+  };
+  imgEl.src = candidates[0];
+}
+
+(function initSpringPhotoImages() {
   document.querySelectorAll('.spring-photo img').forEach(img => {
-    const num = img.dataset.num || img.getAttribute('data-num');
-    if (!num) return;
-
-    const candidates = buildCandidates(num);
-    let idx = 0;
-
-    img.onerror = function () {
-      idx++;
-      if (idx < candidates.length) {
-        img.src = candidates[idx];
-      } else {
-        img.onerror = null;
-        img.closest('.spring-photo')?.classList.add('img-missing');
-      }
-    };
-
-    // Pehla candidate current ho to next se shuru karo agar wo fail ho
-    img.src = candidates[0];
+    const num = img.dataset.num;
+    const card = img.closest('.spring-photo');
+    attachImageFallback(img, buildImageCandidates(num), () => {
+      card?.classList.add('img-missing');
+    });
   });
 })();
 
@@ -171,7 +185,7 @@ document.querySelectorAll('[data-next]').forEach(el => {
   el.addEventListener('click', (e) => { e.preventDefault(); goToPage(el.dataset.next); });
 });
 
-/* ===== 7. HEART + TAIL SPRING GALLERY (equal arc-length spacing) ===== */
+/* ===== 7. HEART + TAIL SPRING GALLERY ===== */
 let heartTrailInitialized = false;
 let heartProgress = 0;
 
@@ -184,9 +198,9 @@ function initHeartTrail(reset) {
   if (!stage || !layer) return;
 
   const photos = [...layer.querySelectorAll('.spring-photo')];
-  const N = photos.length;          // 15
+  const N = photos.length;
   const HEART_COUNT = 10;
-  const TAIL_COUNT = N - HEART_COUNT; // 5
+  const TAIL_COUNT = N - HEART_COUNT;
 
   if (reset) {
     heartProgress = 0;
@@ -203,7 +217,6 @@ function initHeartTrail(reset) {
 
     const isMobile = W <= 640;
 
-    // Heart geometry
     const heartW = isMobile ? W * 0.62 : Math.min(W * 0.52, H * 0.72);
     const heartH = isMobile ? H * 0.52 : Math.min(H * 0.56, W * 0.50);
     const cx = isMobile ? W * 0.46 : W * 0.38;
@@ -213,25 +226,20 @@ function initHeartTrail(reset) {
       const t = Math.PI + u * Math.PI * 2;
       const xRaw = 16 * Math.pow(Math.sin(t), 3);
       const yRaw = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
-      const nx = xRaw / 16;              // -1..1
-      const ny = (yRaw + 12) / 29;       // 0 (top) .. 1 (bottom tip)
+      const nx = xRaw / 16;
+      const ny = (yRaw + 12) / 29;
       return {
         x: cx + nx * (heartW / 2),
         y: topY + ny * heartH
       };
     }
 
-    // Dense heart samples
     const HEART_SAMPLES = 400;
     const heartPts = [];
-    for (let i = 0; i <= HEART_SAMPLES; i++) {
-      heartPts.push(rawHeart(i / HEART_SAMPLES));
-    }
+    for (let i = 0; i <= HEART_SAMPLES; i++) heartPts.push(rawHeart(i / HEART_SAMPLES));
     const heartCum = [0];
     for (let i = 1; i < heartPts.length; i++) {
-      const dx = heartPts[i].x - heartPts[i-1].x;
-      const dy = heartPts[i].y - heartPts[i-1].y;
-      heartCum.push(heartCum[i-1] + Math.hypot(dx, dy));
+      heartCum.push(heartCum[i-1] + Math.hypot(heartPts[i].x - heartPts[i-1].x, heartPts[i].y - heartPts[i-1].y));
     }
     const heartLen = heartCum[heartCum.length - 1];
 
@@ -246,40 +254,26 @@ function initHeartTrail(reset) {
       return heartPts[Math.min(lo, heartPts.length - 1)];
     }
 
-    // Tail cubic bezier starting at heart bottom tip
-    const bottomTip = rawHeart(0); // u=0 -> bottom tip
+    const bottomTip = rawHeart(0);
     const p0 = bottomTip;
-    const p1 = isMobile
-      ? { x: W * 0.56, y: H * 0.86 }
-      : { x: W * 0.56, y: H * 0.86 };
-    const p2 = isMobile
-      ? { x: W * 0.82, y: H * 0.84 }
-      : { x: W * 0.80, y: H * 0.82 };
-    const p3 = isMobile
-      ? { x: W * 0.86, y: H * 0.50 }
-      : { x: W * 0.90, y: H * 0.48 };
+    const p1 = { x: W * 0.56, y: H * 0.86 };
+    const p2 = isMobile ? { x: W * 0.82, y: H * 0.84 } : { x: W * 0.80, y: H * 0.82 };
+    const p3 = isMobile ? { x: W * 0.86, y: H * 0.50 } : { x: W * 0.90, y: H * 0.48 };
 
     function cubic(t, a, b, c, d) {
       const mt = 1 - t;
       return mt*mt*mt*a + 3*mt*mt*t*b + 3*mt*t*t*c + t*t*t*d;
     }
     function rawTail(u) {
-      return {
-        x: cubic(u, p0.x, p1.x, p2.x, p3.x),
-        y: cubic(u, p0.y, p1.y, p2.y, p3.y)
-      };
+      return { x: cubic(u, p0.x, p1.x, p2.x, p3.x), y: cubic(u, p0.y, p1.y, p2.y, p3.y) };
     }
 
     const TAIL_SAMPLES = 220;
     const tailPts = [];
-    for (let i = 0; i <= TAIL_SAMPLES; i++) {
-      tailPts.push(rawTail(i / TAIL_SAMPLES));
-    }
+    for (let i = 0; i <= TAIL_SAMPLES; i++) tailPts.push(rawTail(i / TAIL_SAMPLES));
     const tailCum = [0];
     for (let i = 1; i < tailPts.length; i++) {
-      const dx = tailPts[i].x - tailPts[i-1].x;
-      const dy = tailPts[i].y - tailPts[i-1].y;
-      tailCum.push(tailCum[i-1] + Math.hypot(dx, dy));
+      tailCum.push(tailCum[i-1] + Math.hypot(tailPts[i].x - tailPts[i-1].x, tailPts[i].y - tailPts[i-1].y));
     }
     const tailLen = tailCum[tailCum.length - 1];
 
@@ -294,12 +288,9 @@ function initHeartTrail(reset) {
       return tailPts[Math.min(lo, tailPts.length - 1)];
     }
 
-    // Assign photos evenly: heart first 10, tail remaining 5
     photos.forEach((photo, i) => {
       let pt, rot;
-
       if (i < HEART_COUNT) {
-        // Offset by half step so no photo sits exactly on cusp at bottom tip
         const u = (i + 0.5) / HEART_COUNT;
         pt = pointOnHeart(u);
         rot = ((i * 37) % 13) - 6;
@@ -309,38 +300,31 @@ function initHeartTrail(reset) {
         pt = pointOnTail(u);
         rot = ((k % 2 === 0 ? 1 : -1) * 6);
       }
-
       photo.style.left = (pt.x / W * 100).toFixed(2) + '%';
       photo.style.top = (pt.y / H * 100).toFixed(2) + '%';
       photo.style.setProperty('--rot', rot + 'deg');
     });
 
-    // Draw dashed guide path
     if (guide) {
       const sx = 1000 / W;
       const sy = 500 / H;
       const parts = [];
       const steps = 100;
-
-      // Heart loop
       for (let s = 0; s <= steps; s++) {
         const pt = pointOnHeart(s / steps);
         parts.push((s === 0 ? 'M' : 'L') + (pt.x * sx).toFixed(1) + ' ' + (pt.y * sy).toFixed(1));
       }
-      // Tail
       const tailSteps = 50;
       for (let s = 1; s <= tailSteps; s++) {
         const pt = pointOnTail(s / tailSteps);
         parts.push('L' + (pt.x * sx).toFixed(1) + ' ' + (pt.y * sy).toFixed(1));
       }
-
       guide.setAttribute('d', parts.join(' '));
     }
   }
 
   function applyProgress(p) {
     heartProgress = Math.max(0, Math.min(1, p));
-
     photos.forEach((photo, i) => {
       const threshold = (i + 0.55) / N;
       const shouldReveal = heartProgress >= threshold;
@@ -364,7 +348,6 @@ function initHeartTrail(reset) {
 
   stage._applyProgress = applyProgress;
   stage._heartProgress = () => heartProgress;
-
   layoutPhotos();
 
   if (!heartTrailInitialized) {
@@ -373,12 +356,10 @@ function initHeartTrail(reset) {
     let dragging = false, startX = 0, startY = 0, startProgress = 0, movedDistance = 0;
 
     const onDown = (e) => {
-      dragging = true;
-      movedDistance = 0;
+      dragging = true; movedDistance = 0;
       stage.classList.add('dragging');
       const pt = e.touches ? e.touches[0] : e;
-      startX = pt.clientX;
-      startY = pt.clientY;
+      startX = pt.clientX; startY = pt.clientY;
       startProgress = stage._heartProgress ? stage._heartProgress() : 0;
     };
 
@@ -388,7 +369,6 @@ function initHeartTrail(reset) {
       const dx = pt.clientX - startX;
       const dy = pt.clientY - startY;
       movedDistance = Math.max(movedDistance, Math.abs(dx) + Math.abs(dy));
-
       const delta = (-dx - dy) / 320;
       if (stage._applyProgress) stage._applyProgress(startProgress + delta);
       if (e.cancelable) e.preventDefault();
@@ -409,7 +389,6 @@ function initHeartTrail(reset) {
     stage.addEventListener('mousedown', onDown);
     window.addEventListener('mousemove', onMove);
     window.addEventListener('mouseup', onUp);
-
     stage.addEventListener('touchstart', onDown, { passive: true });
     stage.addEventListener('touchmove', onMove, { passive: false });
     stage.addEventListener('touchend', onUp, { passive: true });
@@ -426,9 +405,7 @@ function initHeartTrail(reset) {
     layer.addEventListener('dragstart', (e) => e.preventDefault());
 
     window.addEventListener('resize', () => {
-      if (document.querySelector('.page[data-page="3"]')?.classList.contains('active')) {
-        layoutPhotos();
-      }
+      if (document.querySelector('.page[data-page="3"]')?.classList.contains('active')) layoutPhotos();
     });
   }
 
@@ -447,7 +424,7 @@ if (document.querySelector('.page[data-page="3"]')?.classList.contains('active')
   initHeartTrail(true);
 }
 
-/* ===== 8. MUSIC AUTO + PROBE + TAP UNLOCK ===== */
+/* ===== 8. MUSIC ===== */
 let activeMedia = audioVideo || audio;
 let mutedAutoplay = false;
 let userUnlocked = false;
@@ -467,16 +444,12 @@ const MUSIC_CANDIDATES = [
 ];
 
 async function resolveMusicSource() {
-  if (location.protocol === 'file:') {
-    return MUSIC_CANDIDATES[0];
-  }
+  if (location.protocol === 'file:') return MUSIC_CANDIDATES[0];
   for (const url of MUSIC_CANDIDATES) {
     try {
       const res = await fetch(url, { method: 'HEAD' });
       if (res.ok) return url;
-    } catch (e) {
-      // ignore
-    }
+    } catch (e) {}
   }
   return null;
 }
@@ -501,9 +474,7 @@ async function tryPlayMedia(media, muted = false) {
     mutedAutoplay = muted;
     setMusicLabel(!muted, muted);
     return true;
-  } catch (err) {
-    return false;
-  }
+  } catch (err) { return false; }
 }
 
 async function attemptAutoplay() {
@@ -553,7 +524,6 @@ function removeUnlockListeners() {
     if (audio) audio.src = found;
     if (audioVideo) audioVideo.src = found;
   }
-
   await attemptAutoplay();
   setTimeout(attemptAutoplay, 600);
 })();
@@ -609,7 +579,6 @@ setMusicLabel(false, false);
     bloomHearts(rect.left + rect.width / 2, rect.top + rect.height / 2);
 
     setTimeout(animateLetterContent, 120);
-
     setTimeout(() => {
       const card = document.getElementById('letterCard');
       if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -620,34 +589,64 @@ setMusicLabel(false, false);
   if (hint) hint.addEventListener('click', openEnvelope);
 })();
 
-/* ===== 10. POP A BALLOON ===== */
+/* ===== 10. POP A BALLOON WITH IMAGE + 2-WORD CAPTION ===== */
 (function initBalloons() {
   const arena = document.getElementById('balloonArena');
   if (!arena) return;
+
   const balloons = [...arena.querySelectorAll('.balloon')];
   const card = document.getElementById('balloonMessageCard');
+  const imgEl = document.getElementById('bmcImg');
   const titleEl = document.getElementById('bmcTitle');
   const textEl = document.getElementById('bmcText');
+  const photoWrap = card?.querySelector('.bmc-photo-wrap');
   const resetBtn = document.getElementById('resetBalloons');
   let cardTimer = null;
 
-  function showMessage(title, text) {
-    titleEl.textContent = title;
-    textEl.textContent = text;
-    card.classList.add('show');
+  function showPhotoCard(balloon) {
+    if (!card || !imgEl || !titleEl) return;
+
+    const caption = balloon.dataset.caption || 'Beautiful moment 💕';
+    const num = balloon.dataset.num || '1';
+    const baseImg = balloon.dataset.img || `images/${num}.jpeg`;
+
+    // Reset card animation
+    card.classList.remove('show', 'spring-in');
+    if (photoWrap) photoWrap.classList.remove('img-missing');
+
+    // Set caption
+    titleEl.textContent = caption;
+    if (textEl) textEl.textContent = 'Our little memory 🎈';
+
+    // Load image with fallback across folders/extensions
+    const candidates = buildImageCandidates(num, baseImg);
+    attachImageFallback(imgEl, candidates, () => {
+      photoWrap?.classList.add('img-missing');
+    });
+
+    // Force reflow for spring animation restart
+    void card.offsetWidth;
+
+    card.classList.add('show', 'spring-in');
+
     clearTimeout(cardTimer);
-    cardTimer = setTimeout(() => card.classList.remove('show'), 3200);
+    cardTimer = setTimeout(() => {
+      card.classList.remove('show', 'spring-in');
+    }, 4600);
   }
 
   balloons.forEach(balloon => {
     balloon.addEventListener('click', () => {
       if (balloon.classList.contains('popped')) return;
+
       const rect = balloon.getBoundingClientRect();
       const cx = rect.left + rect.width / 2;
       const cy = rect.top + rect.height / 2;
+
       balloon.classList.add('popped');
       bloomHearts(cx, cy);
-      showMessage(balloon.dataset.title || '💖', balloon.dataset.text || '');
+      showPhotoCard(balloon);
+
       setTimeout(() => { balloon.style.visibility = 'hidden'; }, 460);
     });
   });
@@ -659,9 +658,7 @@ setMusicLabel(false, false);
         b.style.visibility = 'visible';
         b.style.animationDelay = (i * 0.25) + 's';
       });
-      titleEl.textContent = 'Best. Human. Ever.';
-      textEl.textContent = 'Tap any balloon to see your little reminder 🎈';
-      card.classList.remove('show');
+      if (card) card.classList.remove('show', 'spring-in');
     });
   }
 })();
