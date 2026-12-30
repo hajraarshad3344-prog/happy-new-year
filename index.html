@@ -144,26 +144,59 @@
     </div>
   </section>
 
-  <!-- ============ PAGE 6: POP A BALLOON ============ -->
+  <!-- ============ PAGE 6: POP A BALLOON (IMAGE + 2-WORD CAPTION) ============ -->
   <section class="page page-reasons" data-page="6">
     <div class="page-inner">
       <div class="section-kicker">🎈 05 / LITTLE REMINDERS</div>
       <h2>Pop a <em>Balloon</em> 🎈</h2>
-      <p class="section-lead">Tap the balloons for a little loving message 💕</p>
+      <p class="section-lead">Tap any balloon — ek pyari si memory bahar niklegi 💕</p>
 
       <div class="balloon-arena" id="balloonArena">
-        <button class="balloon b1" type="button" data-title="Your care 🥰" data-text="You make the little things feel important."><span class="balloon-body">🎈</span></button>
-        <button class="balloon b2" type="button" data-title="Your support 🌹" data-text="You remind me I don't have to face everything alone."><span class="balloon-body">🎈</span></button>
-        <button class="balloon b3" type="button" data-title="Your friendship 😘" data-text="I get to love my best friend, too."><span class="balloon-body">🎈</span></button>
-        <button class="balloon b4" type="button" data-title="Your kindness 🤍" data-text="Your loving heart means more than words can say."><span class="balloon-body">🎈</span></button>
-        <button class="balloon b5" type="button" data-title="Your presence ✨" data-text="Life feels more beautiful with you in it."><span class="balloon-body">🎈</span></button>
+        <button class="balloon b1" type="button"
+          data-num="1"
+          data-img="imagess/1f.jpeg"
+          data-caption="First moment ✨">
+          <span class="balloon-body">🎈</span>
+        </button>
 
+        <button class="balloon b2" type="button"
+          data-num="2"
+          data-img="imagess/2.jpeg"
+          data-caption="Loving moment 🥰">
+          <span class="balloon-body">🎈</span>
+        </button>
+
+        <button class="balloon b3" type="button"
+          data-num="3"
+          data-img="imagess/3f.jpeg"
+          data-caption="Beautiful moment 💕">
+          <span class="balloon-body">🎈</span>
+        </button>
+
+        <button class="balloon b4" type="button"
+          data-num="4"
+          data-img="imagess/4f.jpeg"
+          data-caption="Sweet moment 💗">
+          <span class="balloon-body">🎈</span>
+        </button>
+
+        <button class="balloon b5" type="button"
+          data-num="5"
+          data-img="imagess/5f.jpeg"
+          data-caption="Forever moment 💞">
+          <span class="balloon-body">🎈</span>
+        </button>
+
+        <!-- Reveal card: photo from inside balloon + caption below -->
         <div class="balloon-message-card" id="balloonMessageCard" aria-live="polite">
-          <div class="bmc-emoji">💌</div>
-          <b id="bmcTitle">Best. Human. Ever.</b>
-          <p id="bmcText">Tap any balloon to see your little reminder 🎈</p>
+          <div class="bmc-photo-wrap">
+            <img id="bmcImg" src="" alt="Our moment" draggable="false">
+          </div>
+          <b id="bmcTitle">Beautiful moment 💕</b>
+          <p id="bmcText">Tap a balloon 🎈</p>
         </div>
       </div>
+
       <button class="reset-balloons" id="resetBalloons" type="button">🔄 Refill balloons</button>
     </div>
     <div class="page-nav">
@@ -261,7 +294,7 @@
   </section>
 
   <!-- ============ SONG ============ -->
-  <audio id="ourSong" src="music/tu he to .mp4" loop preload="auto"></audio>
+  <audio id="ourSong" src="music/tu%20he%20to%20.mp4" loop preload="auto"></audio>
   <video id="ourSongVideo" src="music/tu%20he%20to%20.mp4" loop playsinline webkit-playsinline preload="auto" muted style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:-20px;top:-20px" aria-hidden="true"></video>
 
   <script src="script.js"></script>
