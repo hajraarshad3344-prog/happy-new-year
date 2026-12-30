@@ -10,7 +10,7 @@ body::before{
 }
 .ambient{position:fixed;inset:0;pointer-events:none;z-index:-2;background:radial-gradient(ellipse at 15% 15%,#f7e7e9 0,transparent 38%),radial-gradient(ellipse at 85% 65%,#f2e5d7 0,transparent 35%)}
 
-/* ===== TEXT REVEAL (ek line ke baad doosri) ===== */
+/* ===== TEXT REVEAL ===== */
 .reveal-line{
   opacity:0;
   transform:translateY(16px);
@@ -36,12 +36,23 @@ body::before{
 
 /* ===== TOPBAR ===== */
 .topbar{height:70px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(16px,5vw,60px);position:fixed;top:0;left:0;right:0;z-index:50}
-.brand{font-family:'Playfair Display',serif;font-size:20px;letter-spacing:2px;color:white;text-decoration:none;text-shadow:0 1px 6px rgba(0,0,0,.35)}
+.brand{font-family:'Playfair Display',serif;font-size:20px;letter-spacing:2px;color:white;text-decoration:none;text-shadow:0 1px 6px rgba(0,0,0,.35);transition:color .3s ease}
 .brand span{color:var(--gold)}
 .music-btn{border:1px solid #ffffff70;background:#ffffff20;color:#fff;border-radius:30px;padding:9px 16px;cursor:pointer;font-size:12px;backdrop-filter:blur(8px);transition:all .25s ease;text-shadow:0 1px 3px rgba(0,0,0,.25)}
 .music-btn:hover{background:#ffffff30;transform:translateY(-1px)}
 .music-btn.pulse{animation:musicPulse 1.4s ease-in-out infinite}
 @keyframes musicPulse{0%,100%{box-shadow:0 0 0 0 rgba(214,173,101,.7)}50%{box-shadow:0 0 0 12px rgba(214,173,101,0)}}
+
+/* Light pages: topbar dark text taake visible ho */
+body.light-page .brand{color:var(--wine);text-shadow:none}
+body.light-page .brand span{color:#c58b1f}
+body.light-page .music-btn{
+  color:var(--wine);
+  background:rgba(87,23,47,.08);
+  border-color:rgba(87,23,47,.25);
+  text-shadow:none;
+}
+body.light-page .music-btn:hover{background:rgba(87,23,47,.16)}
 
 /* ===== PAGE SYSTEM ===== */
 .page{
@@ -101,9 +112,9 @@ body::before{
   position:relative;
   width:100%;
   max-width:1000px;
-  height:clamp(360px,60vh,520px);
+  height:clamp(380px,62vh,520px);
   margin:2px auto 0;
-  background:rgba(255,255,255,.72);
+  background:rgba(255,255,255,.75);
   border:1px solid rgba(214,173,101,.38);
   border-radius:26px;
   box-shadow:0 18px 50px rgba(87,23,47,.08), inset 0 0 40px rgba(255,255,255,.75);
@@ -119,7 +130,7 @@ body::before{
 
 .spring-photo{
   position:absolute;
-  width:clamp(52px,5.6vw,68px);
+  width:clamp(48px,5.4vw,66px);
   aspect-ratio:4/5;
   margin:0;
   background:#fff;
@@ -137,10 +148,23 @@ body::before{
 .spring-photo img{
   width:100%;height:100%;object-fit:cover;object-position:center 25%;
   display:block;border-radius:2px;pointer-events:none;-webkit-user-drag:none;
+  background:#f6e8ec;
 }
 .spring-photo span{
   position:absolute;bottom:0px;left:0;right:0;
   font-size:8px;line-height:1;text-align:center;color:var(--wine);
+}
+
+/* Agar image load na ho to sundar placeholder */
+.spring-photo.img-missing{
+  background:linear-gradient(145deg,#fbe8ee,#f5d2dd);
+}
+.spring-photo.img-missing img{opacity:0}
+.spring-photo.img-missing::before{
+  content:'💕';
+  position:absolute;inset:0;
+  display:grid;place-items:center;
+  font-size:20px;opacity:.7;
 }
 
 .spring-photo.revealed{
@@ -194,7 +218,6 @@ body::before{
   50%{transform:translateX(-50%) translateY(-7px) scale(1.16)}
 }
 
-/* Tap to open hint — pulsing button */
 .env-tap-hint{
   display:inline-flex;align-items:center;justify-content:center;gap:6px;
   margin-top:14px;
@@ -217,7 +240,7 @@ body::before{
 .envelope-stage.opened .env-tap-hint{display:none}
 
 .letter-card{max-width:690px;margin:0 auto;background:#f6e8e5;padding:12px;box-shadow:0 18px 50px rgba(77,32,48,.12);transform:rotate(-.5deg);width:100%;opacity:0;max-height:0;overflow:hidden;transform-origin:top center;transition:opacity .7s ease, transform .7s ease, max-height .8s ease}
-.envelope-stage.opened .letter-card{opacity:1;max-height:1400px;transform:rotate(-.5deg) translateY(0)}
+.envelope-stage.opened .letter-card{opacity:1;max-height:1600px;transform:rotate(-.5deg) translateY(0)}
 .letter-inner{border:1px solid #d7b98c;padding:clamp(24px,5vw,52px);text-align:left;background:linear-gradient(#fffaf5f5,#fffaf5f5),repeating-linear-gradient(0deg,transparent 0 31px,#eadbd2 32px)}
 .letter-seal{width:46px;height:46px;border-radius:50%;background:var(--wine);color:#f5d69d;display:grid;place-items:center;margin:-33px auto 10px;position:relative;border:3px solid #f6e8e5;font-size:20px}
 .script-label,.signature{font-family:'Playfair Display',serif;font-style:italic;color:var(--wine)}
@@ -310,8 +333,8 @@ body::before{
 @media(max-width:700px){
   .page{padding:64px 12px 0}
   .page-inner{padding:18px 6px;gap:12px}
-  .heart-stage{height:clamp(390px,62vh,480px);border-radius:20px}
-  .spring-photo{width:clamp(36px,9.6vw,46px);padding:2px 2px 8px}
+  .heart-stage{height:clamp(400px,63vh,490px);border-radius:20px}
+  .spring-photo{width:clamp(34px,9.2vw,44px);padding:2px 2px 8px}
   .spring-photo span{font-size:6px}
   .heart-progress-wrap{width:78%;padding:6px 10px;bottom:8px}
   .heart-progress-text{font-size:9px}
