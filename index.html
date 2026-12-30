@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#57172f">
+  <title>My Forever New Year ❤️</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+  <div class="hearts-overlay" id="heartsOverlay" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#" data-next="1">H <span>♥</span> F</a>
+    <button class="music-btn" id="musicToggle" type="button" aria-label="Play or pause music">♫ <span id="musicLabel">Play our song</span></button>
+  </header>
+
+  <!-- ============ PAGE 1: HERO ============ -->
+  <section class="page page-hero active" data-page="1">
+    <div class="page-inner">
+      <div class="eyebrow">✨ A LITTLE SURPRISE, MADE WITH LOVE ✨</div>
+      <div class="hero-heart">💖</div>
+      <h1>Hey, <em>my love.</em> 🥰</h1>
+      <p class="hero-copy">Before a new chapter begins, I wanted to remind you how special you are to me. 💕🌙</p>
+      <div class="tiny-note">~ A little piece of my heart, just for you 💌</div>
+    </div>
+    <div class="page-nav">
+      <button class="next-btn" data-next="2">Open your surprise 💝 →</button>
+    </div>
+  </section>
+
+  <!-- ============ PAGE 2: CHAPTER ============ -->
+  <section class="page page-cream" data-page="2">
+    <div class="page-inner">
+      <div class="section-kicker">💫 01 / ANOTHER CHAPTER</div>
+      <h2>Another year. 🌟<br><em>The same favourite person. 💗</em></h2>
+      <p class="section-lead">Days will turn into months, and months into memories. 🌙 Through every little change, my wish is that we keep choosing each other — with patience, kindness and love. 💕</p>
+      <div class="gold-line"></div>
+      <p class="urdu-line">🌹 Har naya saal, aap ke saath ek nayi khoobsurat kahani. InshaAllah. ✨</p>
+    </div>
+    <div class="page-nav">
+      <button class="prev-btn" data-next="1">← Back</button>
+      <button class="next-btn" data-next="3">Our memories 📸 →</button>
+    </div>
+  </section>
+
+  <!-- ============ PAGE 3: HEART + TAIL SPRING GALLERY ============ -->
+  <section class="page page-pink" data-page="3">
+    <div class="page-inner heart-page-inner">
+      <div class="heart-header">
+        <div class="section-kicker">💖 02 / OUR LITTLE UNIVERSE</div>
+        <h2>Happy New <em>Year</em> 📸</h2>
+        <p class="section-lead">👆 Finger swipe / drag karo — photos heart shape mein neeche se spring banke niklegi 💕</p>
+      </div>
+
+      <div class="heart-stage" id="heartStage">
+        <svg class="heart-path-svg" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
+          <path id="heartGuidePath" d="" fill="none" stroke="rgba(214,173,101,.5)" stroke-width="2" stroke-dasharray="6 7" stroke-linecap="round"/>
+        </svg>
+
+        <div class="spring-photo-layer" id="springPhotoLayer">
+          <figure class="spring-photo" data-idx="0"><img src="images/1.jpeg" alt="Memory 1" draggable="false"><span>💕</span></figure>
+          <figure class="spring-photo" data-idx="1"><img src="images/2.jpeg" alt="Memory 2" draggable="false"><span>✨</span></figure>
+          <figure class="spring-photo" data-idx="2"><img src="images/3.jpeg" alt="Memory 3" draggable="false"><span>💗</span></figure>
+          <figure class="spring-photo" data-idx="3"><img src="images/4.jpeg" alt="Memory 4" draggable="false"><span>💕</span></figure>
+          <figure class="spring-photo" data-idx="4"><img src="images/5.jpeg" alt="Memory 5" draggable="false"><span>✨</span></figure>
+          <figure class="spring-photo" data-idx="5"><img src="images/6.jpeg" alt="Memory 6" draggable="false"><span>💗</span></figure>
+          <figure class="spring-photo" data-idx="6"><img src="images/7.jpeg" alt="Memory 7" draggable="false"><span>💕</span></figure>
+          <figure class="spring-photo" data-idx="7"><img src="images/8.jpeg" alt="Memory 8" draggable="false"><span>✨</span></figure>
+          <figure class="spring-photo" data-idx="8"><img src="images/9.jpeg" alt="Memory 9" draggable="false"><span>💗</span></figure>
+          <figure class="spring-photo" data-idx="9"><img src="images/10.jpeg" alt="Memory 10" draggable="false"><span>💕</span></figure>
+          <figure class="spring-photo" data-idx="10"><img src="images/11.jpeg" alt="Memory 11" draggable="false"><span>✨</span></figure>
+          <figure class="spring-photo" data-idx="11"><img src="images/12.jpeg" alt="Memory 12" draggable="false"><span>💗</span></figure>
+          <figure class="spring-photo" data-idx="12"><img src="images/13.jpeg" alt="Memory 13" draggable="false"><span>💕</span></figure>
+          <figure class="spring-photo" data-idx="13"><img src="images/14.jpeg" alt="Memory 14" draggable="false"><span>✨</span></figure>
+          <figure class="spring-photo" data-idx="14"><img src="images/15.jpeg" alt="Memory 15" draggable="false"><span>💗</span></figure>
+        </div>
+
+        <div class="heart-progress-wrap">
+          <div class="heart-progress-track"><div class="heart-progress-fill" id="heartProgressFill"></div></div>
+          <span class="heart-progress-text" id="heartProgressText">Swipe / drag to spring ✨</span>
+        </div>
+      </div>
+    </div>
+    <div class="page-nav">
+      <button class="prev-btn" data-next="2">← Back</button>
+      <button class="next-btn" data-next="4">Read my heart 💌 →</button>
+    </div>
+  </section>
+
+  <!-- ============ PAGE 4: ENVELOPE LETTER ============ -->
+  <section class="page page-letter" data-page="4">
+    <div class="page-inner">
+      <div class="section-kicker">💌 03 / WORDS FROM MY HEART</div>
+      <h2>A Little <em>Letter</em> 💌</h2>
+      <p class="section-lead" id="letterPrompt">👆 Tap the envelope to open it 💕</p>
+
+      <div class="envelope-stage" id="envelopeStage">
+        <button class="envelope" id="envelopeBtn" type="button" aria-label="Open love letter">
+          <span class="env-back"></span>
+          <span class="env-note">My love, from the day you 💌</span>
+          <span class="env-flap"></span>
+          <span class="env-heart">❤️</span>
+        </button>
+
+        <div class="env-tap-hint" id="envTapHint">👆 Tap to open ✨</div>
+
+        <div class="letter-card" id="letterCard">
+          <div class="letter-seal">💗</div>
+          <div class="letter-inner">
+            <div class="script-label">To my love, 💕</div>
+            <h2>You are my person. 🥰</h2>
+            <p>Meri jaan, aap is duniya ke bohot hi loving, caring aur supportive husband hain. 🌹 Aap sirf mere husband nahi, mere best friend bhi hain. 💖</p>
+            <p>You are the person I can share my little joys, worries and silly thoughts with. 😘 Thank you for being there, for caring, and for supporting me in your own ways. 🤍</p>
+            <p>Zindagi chahe meri kahin se bhi shuru hui ho, meri dua hai ke iska safar aap ke saath hi chalta rahe aur khatam bhi aap par hi ho. InshaAllah. 🤲✨</p>
+            <p>I don't know what every coming year will bring, but I hope we welcome it together — hand in hand, learning, growing and making memories. 💐</p>
+            <div class="signature">Always yours, <span>💝</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="page-nav">
+      <button class="prev-btn" data-next="3">← Back</button>
+      <button class="next-btn" data-next="5">One more thing 🥺 →</button>
+    </div>
+  </section>
+
+  <!-- ============ PAGE 5: APOLOGY ============ -->
+  <section class="page page-apology page-dark" data-page="5">
+    <div class="page-inner">
+      <div class="section-kicker">🥺 04 / ONE THING I WANT TO SAY</div>
+      <div class="apology-mark">💔</div>
+      <h2>I'm sorry, <em>my love.</em> 🥺</h2>
+      <p>Mujhse is saal jo bhi galtiyan hui hain, please unhein apne dil se nikaal kar mujhe maaf kar dena. 🙏🌹</p>
+      <p>Mujhe pata hai ke kabhi kabhi mujhe samajhna aur handle karna aasaan nahi hota. I know I may not always get everything right, but I never want my mistakes to make you feel less loved or valued. 💗</p>
+      <p><strong>I'm truly sorry for my mistakes.</strong> I want to learn, become better, understand you more and make more beautiful memories with you. Thank you for your patience and for being my safe place. 🤍</p>
+      <div class="apology-sign">A softer heart, a better me, and more love for us. 💖</div>
+    </div>
+    <div class="page-nav">
+      <button class="prev-btn" data-next="4">← Back</button>
+      <button class="next-btn" data-next="6">Pop the balloons 🎈 →</button>
+    </div>
+  </section>
+
+  <!-- ============ PAGE 6: POP A BALLOON ============ -->
+  <section class="page page-reasons" data-page="6">
+    <div class="page-inner">
+      <div class="section-kicker">🎈 05 / LITTLE REMINDERS</div>
+      <h2>Pop a <em>Balloon</em> 🎈</h2>
+      <p class="section-lead">Tap the balloons for a little loving message 💕</p>
+
+      <div class="balloon-arena" id="balloonArena">
+        <button class="balloon b1" type="button" data-title="Your care 🥰" data-text="You make the little things feel important."><span class="balloon-body">🎈</span></button>
+        <button class="balloon b2" type="button" data-title="Your support 🌹" data-text="You remind me I don't have to face everything alone."><span class="balloon-body">🎈</span></button>
+        <button class="balloon b3" type="button" data-title="Your friendship 😘" data-text="I get to love my best friend, too."><span class="balloon-body">🎈</span></button>
+        <button class="balloon b4" type="button" data-title="Your kindness 🤍" data-text="Your loving heart means more than words can say."><span class="balloon-body">🎈</span></button>
+        <button class="balloon b5" type="button" data-title="Your presence ✨" data-text="Life feels more beautiful with you in it."><span class="balloon-body">🎈</span></button>
+
+        <div class="balloon-message-card" id="balloonMessageCard" aria-live="polite">
+          <div class="bmc-emoji">💌</div>
+          <b id="bmcTitle">Best. Human. Ever.</b>
+          <p id="bmcText">Tap any balloon to see your little reminder 🎈</p>
+        </div>
+      </div>
+      <button class="reset-balloons" id="resetBalloons" type="button">🔄 Refill balloons</button>
+    </div>
+    <div class="page-nav">
+      <button class="prev-btn" data-next="5">← Back</button>
+      <button class="next-btn" data-next="7">My prayers for us 🤲 →</button>
+    </div>
+  </section>
+
+  <!-- ============ PAGE 7: WISHES ============ -->
+  <section class="page page-wishes" data-page="7">
+    <div class="page-inner">
+      <div class="section-kicker">✨ 06 / MY PRAYERS FOR US</div>
+      <h2>For every year <em>ahead.</em> 🌙</h2>
+      <div class="wish-list">
+        <p>🤲 May Allah always keep us together and protect the love between us.</p>
+        <p>💗 May we become more patient, understanding and supportive of each other.</p>
+        <p>🏡 May our home be filled with peace, laughter and countless blessings.</p>
+        <p>🎉 May we keep growing together and celebrating many more New Years, InshaAllah.</p>
+      </div>
+      <div class="dua">A lifetime of little moments, with you. ✨💗</div>
+    </div>
+    <div class="page-nav">
+      <button class="prev-btn" data-next="6">← Back</button>
+      <button class="next-btn" data-next="8">The last page ✨ →</button>
+    </div>
+  </section>
+
+  <!-- ============ PAGE 8: FINAL ============ -->
+  <section class="page page-final page-dark" data-page="8">
+    <div class="page-inner">
+      <div class="firework f1">✧</div>
+      <div class="firework f2">✦</div>
+      <div class="firework f3">✧</div>
+      <div class="section-kicker">🎉 A NEW CHAPTER BEGINS</div>
+      <div class="final-heart">💖</div>
+      <h2>Happy New Year,<br><em>my love.</em> 🥳</h2>
+      <p class="final-sub">My husband. 💍 My best friend. 🤝 My favourite person. 💗</p>
+
+      <div class="love-badge-wrap">
+        <button class="love-badge" id="loveBadgeBtn" type="button" aria-label="Open love you slider">
+          <svg viewBox="0 0 200 200" class="love-cat-svg" aria-hidden="true">
+            <ellipse cx="100" cy="92" rx="46" ry="38" fill="#fffaf8" stroke="#4a2c35" stroke-width="4"/>
+            <path d="M62 68 L52 36 L82 56 Z" fill="#fffaf8" stroke="#4a2c35" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M138 68 L148 36 L118 56 Z" fill="#fffaf8" stroke="#4a2c35" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M60 62 L56 44 L74 56 Z" fill="#ffc2d1"/>
+            <path d="M140 62 L144 44 L126 56 Z" fill="#ffc2d1"/>
+            <circle cx="84" cy="90" r="5" fill="#4a2c35"/>
+            <circle cx="116" cy="90" r="5" fill="#4a2c35"/>
+            <ellipse cx="70" cy="102" rx="8" ry="4.5" fill="#ffb3c6" opacity=".8"/>
+            <ellipse cx="130" cy="102" rx="8" ry="4.5" fill="#ffb3c6" opacity=".8"/>
+            <ellipse cx="100" cy="98" rx="4" ry="3" fill="#ff8fab"/>
+            <path d="M100 101 Q94 108 88 104 M100 101 Q106 108 112 104" fill="none" stroke="#4a2c35" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="64" cy="138" r="10" fill="#fffaf8" stroke="#4a2c35" stroke-width="4"/>
+            <circle cx="136" cy="138" r="10" fill="#fffaf8" stroke="#4a2c35" stroke-width="4"/>
+            <rect x="44" y="132" width="112" height="38" rx="10" fill="#fff" stroke="#b02a46" stroke-width="3.5"/>
+            <text x="100" y="157" text-anchor="middle" font-family="Playfair Display, serif" font-weight="700" font-size="21" fill="#b02a46">Love you</text>
+          </svg>
+          <span class="love-badge-hint">tap me 💕</span>
+        </button>
+      </div>
+
+      <div class="final-quote">"This year, next year, and every year after that… I pray it's always us." 💕</div>
+      <p class="inshallah">InshaAllah, today and always. 🤍✨</p>
+
+      <div class="love-slider-panel" id="loveSliderPanel" aria-hidden="true">
+        <button class="love-slider-close" id="loveSliderClose" type="button" aria-label="Close">✕</button>
+        <div class="love-slides" id="loveSlides">
+          <div class="love-slide active">
+            <div class="ls-emoji">💖</div>
+            <h3>I Love You, Meri Jaan 💕</h3>
+            <p>Aap meri zindagi ki sab se khoobsurat dua ho. 🌙✨</p>
+          </div>
+          <div class="love-slide">
+            <div class="ls-emoji">🥰</div>
+            <h3>My Forever Person 💍</h3>
+            <p>Har naye saal mein, har khushi mein — bas aap ke saath. 🤍</p>
+          </div>
+          <div class="love-slide">
+            <div class="ls-emoji">🌹</div>
+            <h3>Always & Forever 💞</h3>
+            <p>I love you today, tomorrow, and always. InshaAllah 💗</p>
+          </div>
+        </div>
+        <div class="love-slider-controls">
+          <button type="button" class="ls-arrow" id="lsPrev">‹</button>
+          <div class="ls-dots" id="lsDots"></div>
+          <button type="button" class="ls-arrow" id="lsNext">›</button>
+        </div>
+      </div>
+    </div>
+    <div class="page-nav">
+      <button class="prev-btn" data-next="7">← Back</button>
+      <button class="next-btn" data-next="1">Read it again 🔄</button>
+    </div>
+  </section>
+
+  <!-- ============ SONG ============ -->
+  <audio id="ourSong" src="music/tu%20he%20to%20.mp4" loop preload="auto"></audio>
+  <video id="ourSongVideo" src="music/tu%20he%20to%20.mp4" loop playsinline webkit-playsinline preload="auto" muted style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:-20px;top:-20px" aria-hidden="true"></video>
+
+  <script src="script.js"></script>
+</body>
+</html>
